@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,6 +10,62 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    @property --rgb-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rgb-border-spin {
+      to {
+        --rgb-angle: 360deg;
+      }
+    }
+
+    .rgb-frame-wrap {
+      position: relative;
+      padding: 4px;
+      border-radius: 20px;
+      background: conic-gradient(
+        from var(--rgb-angle),
+        #ff004c,
+        #ff7a00,
+        #ffe600,
+        #00ff88,
+        #00d4ff,
+        #6a00ff,
+        #ff00c8,
+        #ff004c
+      );
+      animation: rgb-border-spin 4.5s linear infinite;
+      box-shadow:
+        0 0 24px rgba(0, 212, 255, 0.35),
+        0 0 42px rgba(255, 0, 140, 0.25),
+        0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .rgb-frame-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 24px;
+      background: conic-gradient(
+        from var(--rgb-angle),
+        #ff004c,
+        #ff7a00,
+        #ffe600,
+        #00ff88,
+        #00d4ff,
+        #6a00ff,
+        #ff00c8,
+        #ff004c
+      );
+      filter: blur(14px);
+      opacity: 0.72;
+      z-index: -1;
+      animation: rgb-border-spin 4.5s linear infinite;
+    }
+
     #player-frame {
       width: 750px;
       height: 450px;
@@ -16,10 +73,6 @@
       overflow: hidden;
       border-radius: 16px;
       background: #020617;
-      box-shadow:
-        0 0 0 2px rgba(251, 191, 36, 0.75),
-        0 0 0 5px rgba(15, 23, 42, 0.95),
-        0 24px 60px rgba(0, 0, 0, 0.85);
     }
 
     #bg-sleigh-video {
@@ -41,11 +94,11 @@
       pointer-events: none;
       background: linear-gradient(
         180deg,
-        rgba(2, 6, 23, 0.76) 0%,
-        rgba(2, 6, 23, 0.14) 28%,
-        rgba(2, 6, 23, 0.10) 56%,
-        rgba(2, 6, 23, 0.74) 78%,
-        rgba(2, 6, 23, 0.93) 100%
+        rgba(2, 6, 23, 0.36) 0%,
+        rgba(2, 6, 23, 0.03) 26%,
+        rgba(2, 6, 23, 0.02) 66%,
+        rgba(2, 6, 23, 0.28) 86%,
+        rgba(2, 6, 23, 0.48) 100%
       );
     }
 
@@ -62,15 +115,15 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.92))
-              drop-shadow(0 0 14px rgba(251, 191, 36, 0.65));
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95))
+              drop-shadow(0 0 14px rgba(251, 191, 36, 0.7));
       line-height: 1.08;
     }
 
     .clock-glow {
       text-shadow:
         0 2px 8px rgba(0, 0, 0, 0.95),
-        0 0 18px rgba(250, 204, 21, 0.45);
+        0 0 18px rgba(250, 204, 21, 0.5);
       font-variant-numeric: tabular-nums;
     }
 
@@ -101,7 +154,7 @@
       width: 68px;
       height: 5px;
       border-radius: 999px;
-      background: rgba(251, 191, 36, 0.35);
+      background: rgba(251, 191, 36, 0.45);
       outline: none;
       cursor: pointer;
     }
@@ -113,20 +166,20 @@
       border-radius: 999px;
       background: #facc15;
       border: 1px solid #fef9c3;
-      box-shadow: 0 0 6px rgba(250, 204, 21, 0.8);
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.85);
     }
 
     #eq-canvas {
       display: block;
       width: 706px;
-      height: 76px;
+      height: 70px;
     }
 
     @media (max-width: 780px) {
       .frame-scaler {
-        transform: scale(calc((100vw - 24px) / 750));
+        transform: scale(calc((100vw - 24px) / 758));
         transform-origin: top center;
-        height: calc(450px * ((100vw - 24px) / 750));
+        height: calc(458px * ((100vw - 24px) / 758));
       }
     }
   </style>
@@ -134,395 +187,62 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-2 select-none" style="font-family: 'Inter', sans-serif;" oncontextmenu="return false;">
 
   <div class="frame-scaler flex justify-center items-center">
-    <main id="player-frame" aria-label="Reproductor Radio Catrachos de Corazón 750 por 450">
-      <video
-        id="bg-sleigh-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-      >
-        <source src="./santa.mp4?v=6" type="video/mp4" />
-        <source src="santa.mp4" type="video/mp4" />
-      </video>
+    <div class="rgb-frame-wrap">
+      <main id="player-frame" aria-label="Reproductor Radio Catrachos de Corazón 750 por 450">
+        <video
+          id="bg-sleigh-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+        >
+          <source src="./santa.mp4?v=8" type="video/mp4" />
+          <source src="santa.mp4" type="video/mp4" />
+        </video>
 
-      <div class="bg-vignette"></div>
+        <div class="bg-vignette"></div>
 
-      <div class="relative z-10 w-full h-full flex flex-col justify-between px-4 pt-3 pb-2">
-        <header class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="inline-flex items-center gap-1.5 bg-red-600/90 border border-red-300/60 text-white text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-full shadow-md">
-                <span class="live-dot w-2 h-2 rounded-full bg-white inline-block"></span>
-                EN VIVO
-              </span>
-              <span id="date-display" class="text-[11px] text-amber-100/95 font-medium drop-shadow"></span>
-              <span id="stats-pill" class="text-[10px] text-amber-200/95 bg-slate-950/65 border border-amber-400/35 rounded-full px-2 py-0.5 font-semibold">
-                0 oyentes · -- kbps
-              </span>
-            </div>
-            <h1 class="font-script-gold text-[46px] whitespace-nowrap pr-2">
-              Radio Catrachos de Corazón
-            </h1>
-          </div>
-
-          <div class="text-right shrink-0 bg-slate-950/55 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-sm shadow-lg">
-            <div id="clock-display" class="clock-glow text-[34px] leading-none font-extrabold text-white tracking-tight">
-              00:00:00
-            </div>
-            <div id="ampm-display" class="text-[11px] font-bold text-amber-300 tracking-widest mt-0.5">
-              EN DIRECTO
-            </div>
-          </div>
-        </header>
-
-        <div class="flex-1"></div>
-
-        <footer class="flex flex-col gap-1.5">
-          <div class="flex items-center gap-2">
-            <button
-              id="inline-play-btn"
-              type="button"
-              class="shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-slate-950 font-bold text-sm flex items-center justify-center shadow-lg border border-yellow-100/80 hover:brightness-110 active:scale-95 transition cursor-pointer"
-              title="Reproducir o pausar"
-              aria-label="Reproducir o pausar"
-            >
-              ▶
-            </button>
-
-            <div class="shrink-0 flex items-center gap-1.5 bg-slate-950/75 border border-amber-400/40 rounded-lg px-2 py-1.5 backdrop-blur-sm">
-              <button
-                id="mute-btn"
-                type="button"
-                class="text-xs font-bold text-amber-300 hover:text-white cursor-pointer"
-                title="Silenciar o activar sonido"
-                aria-label="Silenciar o activar sonido"
-              >
-                🔊
-              </button>
-              <input
-                id="volume-slider"
-                type="range"
-                min="0"
-                max="100"
-                value="85"
-                class="vol-slider"
-                aria-label="Volumen"
-              />
-            </div>
-
-            <img
-              id="art-cover"
-              src=""
-              alt="Portada"
-              class="hidden shrink-0 w-10 h-10 rounded-lg object-cover border border-amber-400/50 bg-slate-950/80"
-            />
-
-            <div class="flex-1 min-w-0 bg-slate-950/70 border border-amber-400/35 rounded-lg px-2.5 py-1 backdrop-blur-sm">
-              <div class="text-[9px] uppercase tracking-widest text-amber-300 font-bold leading-tight">
-                ♪ Sonando ahora
+        <div class="relative z-10 w-full h-full flex flex-col justify-between px-4 pt-3 pb-2">
+          <header class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-flex items-center gap-1.5 bg-red-600/90 border border-red-300/60 text-white text-[10px] font-bold tracking-widest px-2 py-0.5 rounded-full shadow-md">
+                  <span class="live-dot w-2 h-2 rounded-full bg-white inline-block"></span>
+                  EN VIVO
+                </span>
+                <span id="date-display" class="text-[11px] text-amber-100/95 font-medium drop-shadow"></span>
+                <span id="stats-pill" class="text-[10px] text-amber-200/95 bg-slate-950/55 border border-amber-400/35 rounded-full px-2 py-0.5 font-semibold">
+                  0 oyentes · -- kbps
+                </span>
               </div>
-              <div id="nowplaying-display" class="text-[13px] font-bold text-white truncate">
+              <h1 class="font-script-gold text-[46px] whitespace-nowrap pr-2">
                 Radio Catrachos de Corazón
+              </h1>
+            </div>
+
+            <div class="text-right shrink-0 bg-slate-950/40 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-[1px] shadow-lg">
+              <div id="clock-display" class="clock-glow text-[34px] leading-none font-extrabold text-white tracking-tight">
+                00:00:00
+              </div>
+              <div id="ampm-display" class="text-[11px] font-bold text-amber-300 tracking-widest mt-0.5">
+                EN DIRECTO
               </div>
             </div>
+          </header>
 
-            <div class="shrink-0 max-w-[180px] flex items-center gap-2 bg-slate-950/70 border border-cyan-400/40 rounded-lg px-2 py-1 backdrop-blur-sm">
-              <img
-                id="dj-avatar"
-                src=""
-                alt="DJ"
-                class="hidden w-7 h-7 rounded-full object-cover border border-cyan-300/60 shrink-0"
-              />
-              <div class="min-w-0">
-                <div class="text-[9px] uppercase tracking-widest text-cyan-300 font-bold leading-tight">
-                  🎙 DJ en cabina
-                </div>
-                <div id="dj-display" class="text-[12px] font-bold text-white truncate">
-                  Auto DJ
-                </div>
-              </div>
-            </div>
-          </div>
+          <div class="flex-1"></div>
 
-          <div class="marquee-wrap overflow-hidden rounded-md bg-gradient-to-r from-red-950/85 via-amber-950/85 to-red-950/85 border border-amber-400/50 py-1">
-            <div class="marquee-track text-[12px] font-semibold text-amber-200 tracking-wide">
-              <span class="px-6">★ Bienvenidos, Feliz Navidad y Próspero Año Nuevo les desea Radio Catrachos de Corazón ★</span>
-              <span class="px-6">★ Bienvenidos, Feliz Navidad y Próspero Año Nuevo les desea Radio Catrachos de Corazón ★</span>
-            </div>
-          </div>
+          <footer class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2">
+              <button
+                id="inline-play-btn"
+                type="button"
+                class="shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-orange-600 text-slate-950 font-bold text-sm flex items-center justify-center shadow-lg border border-yellow-100/80 hover:brightness-110 active:scale-95 transition cursor-pointer"
+                title="Reproducir o pausar"
+                aria-label="Reproducir o pausar"
+              >
+                ▶
+              </button>
 
-          <div class="w-full rounded-lg bg-slate-950/50 border border-white/10 px-1.5 pt-1 pb-0.5 backdrop-blur-[2px]">
-            <canvas id="eq-canvas" width="706" height="76"></canvas>
-          </div>
-        </footer>
-      </div>
-
-      <div
-        id="toast"
-        class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-slate-950/95 border border-amber-400 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl"
-      ></div>
-    </main>
-  </div>
-
-  <audio id="radio-audio" preload="none"></audio>
-
-  <script>
-    (function () {
-      document.addEventListener('keydown', (e) => {
-        if (
-          e.key === 'F12' ||
-          (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
-          (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
-        ) {
-          e.preventDefault();
-        }
-      });
-
-      const _s = ['aHR0cHM6Ly9yYWRpby50ZWNobm9wbGF5ZXJzZXJ2ZXIuY29tLzgwMTAvc3RyZWFt'];
-      const STREAM_URL = atob(_s[0]);
-      const INFO_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
-
-      const bgVideo = document.getElementById('bg-sleigh-video');
-      const clockEl = document.getElementById('clock-display');
-      const ampmEl = document.getElementById('ampm-display');
-      const dateEl = document.getElementById('date-display');
-      const statsPill = document.getElementById('stats-pill');
-
-      const nowPlayingEl = document.getElementById('nowplaying-display');
-      const artCoverEl = document.getElementById('art-cover');
-      const djDisplayEl = document.getElementById('dj-display');
-      const djAvatarEl = document.getElementById('dj-avatar');
-
-      const inlinePlayBtn = document.getElementById('inline-play-btn');
-      const muteBtn = document.getElementById('mute-btn');
-      const volumeSlider = document.getElementById('volume-slider');
-      const audioEl = document.getElementById('radio-audio');
-      const toastEl = document.getElementById('toast');
-
-      const eqCanvas = document.getElementById('eq-canvas');
-      const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
-
-      let toastTimer = null;
-      function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
-      }
-
-      function playVideoSafe() {
-        try {
-          const vp = bgVideo && bgVideo.play();
-          if (vp && vp.catch) vp.catch(() => {});
-        } catch (_) {}
-      }
-      playVideoSafe();
-      document.addEventListener('pointerdown', playVideoSafe, { once: true });
-
-      function updateClock() {
-        try {
-          const now = new Date();
-          let hours = now.getHours();
-          const ampm = hours >= 12 ? 'PM' : 'AM';
-          hours = hours % 12 || 12;
-          clockEl.textContent =
-            String(hours).padStart(2, '0') + ':' +
-            String(now.getMinutes()).padStart(2, '0') + ':' +
-            String(now.getSeconds()).padStart(2, '0');
-          ampmEl.textContent = ampm + ' · EN DIRECTO';
-          dateEl.textContent = now.toLocaleDateString('es-ES', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-          });
-        } catch (_) {}
-      }
-      updateClock();
-      setInterval(updateClock, 1000);
-
-      function applyRadioInfo(data) {
-        try {
-          if (!data || typeof data !== 'object') return;
-          const title = (data.title || '').trim();
-          const art = (data.art || '').trim();
-          const listeners = data.listeners ?? '';
-          const ulistener = data.ulistener ?? '';
-          const bitrate = data.bitrate ?? '';
-          const djusername = (data.djusername || '').trim();
-          const djprofile = (data.djprofile || '').trim();
-
-          if (title) nowPlayingEl.textContent = title;
-
-          if (art) {
-            artCoverEl.src = art;
-            artCoverEl.classList.remove('hidden');
-            artCoverEl.onerror = () => artCoverEl.classList.add('hidden');
-          } else {
-            artCoverEl.classList.add('hidden');
-          }
-
-          djDisplayEl.textContent = djusername || 'Auto DJ';
-          if (djprofile) {
-            djAvatarEl.src = djprofile;
-            djAvatarEl.classList.remove('hidden');
-            djAvatarEl.onerror = () => djAvatarEl.classList.add('hidden');
-          } else {
-            djAvatarEl.classList.add('hidden');
-          }
-
-          const parts = [];
-          if (listeners !== '') parts.push(listeners + ' oyentes');
-          if (ulistener !== '') parts.push(ulistener + ' únicos');
-          if (bitrate !== '') parts.push(bitrate + ' kbps');
-          if (parts.length) statsPill.textContent = parts.join(' · ');
-        } catch (_) {}
-      }
-
-      async function fetchRadioInfo() {
-        try {
-          const res = await fetch(INFO_URL, { cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP');
-          const data = await res.json();
-          applyRadioInfo(data);
-        } catch (_) {
-          const cbName = '__radioJsonp_' + Date.now();
-          const script = document.createElement('script');
-          const timer = setTimeout(() => {
-            script.remove();
-            delete window[cbName];
-          }, 8000);
-          window[cbName] = (data) => {
-            clearTimeout(timer);
-            applyRadioInfo(data);
-            script.remove();
-            delete window[cbName];
-          };
-          script.src = INFO_URL + '&callback=' + cbName;
-          script.onerror = () => {
-            clearTimeout(timer);
-            script.remove();
-            delete window[cbName];
-          };
-          document.body.appendChild(script);
-        }
-      }
-      fetchRadioInfo();
-      setInterval(fetchRadioInfo, 15000);
-
-      let isPlaying = false;
-      let lastVolume = 0.85;
-
-      function syncVolumeIcon() {
-        if (audioEl.muted || audioEl.volume === 0) {
-          muteBtn.textContent = '🔇';
-        } else if (audioEl.volume < 0.5) {
-          muteBtn.textContent = '🔉';
-        } else {
-          muteBtn.textContent = '🔊';
-        }
-      }
-
-      function setPlayingUI(playing) {
-        isPlaying = playing;
-        inlinePlayBtn.textContent = playing ? '❚❚' : '▶';
-      }
-
-      volumeSlider.addEventListener('input', () => {
-        const v = Number(volumeSlider.value) / 100;
-        audioEl.volume = v;
-        audioEl.muted = v === 0;
-        if (v > 0) lastVolume = v;
-        syncVolumeIcon();
-      });
-
-      muteBtn.addEventListener('click', () => {
-        if (audioEl.muted || audioEl.volume === 0) {
-          audioEl.muted = false;
-          audioEl.volume = lastVolume || 0.85;
-          volumeSlider.value = String(Math.round(audioEl.volume * 100));
-        } else {
-          lastVolume = audioEl.volume || 0.85;
-          audioEl.muted = true;
-          volumeSlider.value = '0';
-        }
-        syncVolumeIcon();
-      });
-
-      async function togglePlayback() {
-        playVideoSafe();
-        if (isPlaying) {
-          audioEl.pause();
-          setPlayingUI(false);
-          return;
-        }
-        try {
-          audioEl.pause();
-          audioEl.src = STREAM_URL;
-          audioEl.volume = Number(volumeSlider.value) / 100;
-          audioEl.muted = audioEl.volume === 0;
-          audioEl.load();
-          await audioEl.play();
-          setPlayingUI(true);
-          syncVolumeIcon();
-          showToast('Conectado a Radio Catrachos');
-        } catch (_) {
-          setPlayingUI(false);
-          showToast('El navegador bloqueó o no pudo abrir el stream');
-        }
-      }
-
-      inlinePlayBtn.addEventListener('click', togglePlayback);
-      audioEl.addEventListener('playing', () => setPlayingUI(true));
-      audioEl.addEventListener('pause', () => setPlayingUI(false));
-      syncVolumeIcon();
-
-      const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
-      const barCount = 46;
-      const peaks = new Array(barCount).fill(0);
-
-      function drawEqualizer(nowMs) {
-        try {
-          if (eqCtx && eqCanvas) {
-            const t = (nowMs || 0) * 0.001;
-            const w = eqCanvas.width;
-            const h = eqCanvas.height;
-            eqCtx.clearRect(0, 0, w, h);
-
-            const gap = 3;
-            const barW = Math.max(4, (w - gap * (barCount - 1)) / barCount);
-
-            for (let i = 0; i < barCount; i++) {
-              const wave1 = 0.5 + 0.5 * Math.sin(t * 5.2 + i * 0.36);
-              const wave2 = 0.5 + 0.5 * Math.cos(t * 3.3 - i * 0.24);
-              const amp = isPlaying ? 1.0 : 0.45;
-              const level = (wave1 * 0.62 + wave2 * 0.38) * amp + 0.1;
-
-              const barH = Math.min(h - 4, Math.max(6, Math.round(level * (h - 6))));
-              const x = i * (barW + gap);
-              const y = h - barH;
-              peaks[i] = barH > peaks[i] ? barH : Math.max(barH, peaks[i] - 1.2);
-
-              const grad = eqCtx.createLinearGradient(0, h, 0, y);
-              grad.addColorStop(0, palette[i % palette.length]);
-              grad.addColorStop(0.65, palette[(i + 2) % palette.length]);
-              grad.addColorStop(1, '#fef08a');
-
-              eqCtx.fillStyle = grad;
-              eqCtx.fillRect(x, y, barW, barH);
-
-              eqCtx.fillStyle = '#fffbeb';
-              eqCtx.fillRect(x, Math.max(0, h - peaks[i] - 3), barW, 2.5);
-            }
-          }
-        } catch (_) {}
-        requestAnimationFrame(drawEqualizer);
-      }
-      requestAnimationFrame(drawEqualizer);
-    })();
-  </script>
-</body>
-</html>
+              <div class="shrink-0 flex items-center gap-1.5 bg-
