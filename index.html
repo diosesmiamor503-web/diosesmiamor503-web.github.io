@@ -41,11 +41,11 @@
       pointer-events: none;
       background: linear-gradient(
         180deg,
-        rgba(2, 6, 23, 0.78) 0%,
-        rgba(2, 6, 23, 0.16) 28%,
-        rgba(2, 6, 23, 0.12) 56%,
-        rgba(2, 6, 23, 0.76) 78%,
-        rgba(2, 6, 23, 0.94) 100%
+        rgba(2, 6, 23, 0.76) 0%,
+        rgba(2, 6, 23, 0.14) 28%,
+        rgba(2, 6, 23, 0.10) 56%,
+        rgba(2, 6, 23, 0.74) 78%,
+        rgba(2, 6, 23, 0.93) 100%
       );
     }
 
@@ -95,6 +95,27 @@
       animation-play-state: paused;
     }
 
+    input[type="range"].vol-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 68px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.35);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: #facc15;
+      border: 1px solid #fef9c3;
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.8);
+    }
+
     #eq-canvas {
       display: block;
       width: 706px;
@@ -122,7 +143,7 @@
         playsinline
         preload="auto"
       >
-        <source src="./santa.mp4?v=5" type="video/mp4" />
+        <source src="./santa.mp4?v=6" type="video/mp4" />
         <source src="santa.mp4" type="video/mp4" />
       </video>
 
@@ -170,6 +191,27 @@
               ▶
             </button>
 
+            <div class="shrink-0 flex items-center gap-1.5 bg-slate-950/75 border border-amber-400/40 rounded-lg px-2 py-1.5 backdrop-blur-sm">
+              <button
+                id="mute-btn"
+                type="button"
+                class="text-xs font-bold text-amber-300 hover:text-white cursor-pointer"
+                title="Silenciar o activar sonido"
+                aria-label="Silenciar o activar sonido"
+              >
+                🔊
+              </button>
+              <input
+                id="volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="85"
+                class="vol-slider"
+                aria-label="Volumen"
+              />
+            </div>
+
             <img
               id="art-cover"
               src=""
@@ -186,7 +228,7 @@
               </div>
             </div>
 
-            <div class="shrink-0 max-w-[205px] flex items-center gap-2 bg-slate-950/70 border border-cyan-400/40 rounded-lg px-2 py-1 backdrop-blur-sm">
+            <div class="shrink-0 max-w-[180px] flex items-center gap-2 bg-slate-950/70 border border-cyan-400/40 rounded-lg px-2 py-1 backdrop-blur-sm">
               <img
                 id="dj-avatar"
                 src=""
@@ -254,6 +296,8 @@
       const djAvatarEl = document.getElementById('dj-avatar');
 
       const inlinePlayBtn = document.getElementById('inline-play-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const volumeSlider = document.getElementById('volume-slider');
       const audioEl = document.getElementById('radio-audio');
       const toastEl = document.getElementById('toast');
 
@@ -269,10 +313,14 @@
         toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
       }
 
-      try {
-        const vp = bgVideo && bgVideo.play();
-        if (vp && vp.catch) vp.catch(() => {});
-      } catch (_) {}
+      function playVideoSafe() {
+        try {
+          const vp = bgVideo && bgVideo.play();
+          if (vp && vp.catch) vp.catch(() => {});
+        } catch (_) {}
+      }
+      playVideoSafe();
+      document.addEventListener('pointerdown', playVideoSafe, { once: true });
 
       function updateClock() {
         try {
@@ -366,30 +414,60 @@
       setInterval(fetchRadioInfo, 15000);
 
       let isPlaying = false;
+      let lastVolume = 0.85;
+
+      function syncVolumeIcon() {
+        if (audioEl.muted || audioEl.volume === 0) {
+          muteBtn.textContent = '🔇';
+        } else if (audioEl.volume < 0.5) {
+          muteBtn.textContent = '🔉';
+        } else {
+          muteBtn.textContent = '🔊';
+        }
+      }
+
       function setPlayingUI(playing) {
         isPlaying = playing;
         inlinePlayBtn.textContent = playing ? '❚❚' : '▶';
       }
 
-      async function togglePlayback() {
-        try {
-          const vp = bgVideo && bgVideo.play();
-          if (vp && vp.catch) vp.catch(() => {});
-        } catch (_) {}
+      volumeSlider.addEventListener('input', () => {
+        const v = Number(volumeSlider.value) / 100;
+        audioEl.volume = v;
+        audioEl.muted = v === 0;
+        if (v > 0) lastVolume = v;
+        syncVolumeIcon();
+      });
 
+      muteBtn.addEventListener('click', () => {
+        if (audioEl.muted || audioEl.volume === 0) {
+          audioEl.muted = false;
+          audioEl.volume = lastVolume || 0.85;
+          volumeSlider.value = String(Math.round(audioEl.volume * 100));
+        } else {
+          lastVolume = audioEl.volume || 0.85;
+          audioEl.muted = true;
+          volumeSlider.value = '0';
+        }
+        syncVolumeIcon();
+      });
+
+      async function togglePlayback() {
+        playVideoSafe();
         if (isPlaying) {
           audioEl.pause();
           setPlayingUI(false);
           return;
         }
-
         try {
           audioEl.pause();
           audioEl.src = STREAM_URL;
-          audioEl.volume = 0.85;
+          audioEl.volume = Number(volumeSlider.value) / 100;
+          audioEl.muted = audioEl.volume === 0;
           audioEl.load();
           await audioEl.play();
           setPlayingUI(true);
+          syncVolumeIcon();
           showToast('Conectado a Radio Catrachos');
         } catch (_) {
           setPlayingUI(false);
@@ -400,6 +478,7 @@
       inlinePlayBtn.addEventListener('click', togglePlayback);
       audioEl.addEventListener('playing', () => setPlayingUI(true));
       audioEl.addEventListener('pause', () => setPlayingUI(false));
+      syncVolumeIcon();
 
       const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
       const barCount = 46;
