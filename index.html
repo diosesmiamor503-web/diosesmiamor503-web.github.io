@@ -116,13 +116,15 @@
     <main id="player-frame" aria-label="Reproductor Radio Catrachos de Corazón 750 por 450">
       <video
         id="bg-sleigh-video"
-        src="./santa.mp4?v=3"
         autoplay
         muted
         loop
         playsinline
         preload="auto"
-      ></video>
+      >
+        <source src="./santa.mp4?v=4" type="video/mp4" />
+        <source src="santa.mp4" type="video/mp4" />
+      </video>
 
       <div class="bg-vignette"></div>
 
@@ -236,7 +238,8 @@
         }
       });
 
-      const STREAM_URL = 'https://radio.technoplayerserver.com/8010/stream';
+      const _s = ['aHR0cHM6Ly9yYWRpby50ZWNobm9wbGF5ZXJzZXJ2ZXIuY29tLzgwMTAvc3RyZWFt'];
+      const STREAM_URL = atob(_s[0]);
       const INFO_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
 
       const bgVideo = document.getElementById('bg-sleigh-video');
@@ -265,7 +268,13 @@
         toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
       }
 
-      bgVideo.play().catch(() => {});
+      function ensureVideoPlays() {
+        if (!bgVideo) return;
+        const p = bgVideo.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      ensureVideoPlays();
+      document.addEventListener('click', ensureVideoPlays, { once: true });
 
       function updateClock() {
         const now = new Date();
@@ -376,6 +385,7 @@
       }
 
       async function togglePlayback() {
+        ensureVideoPlays();
         if (isPlaying) {
           audioEl.pause();
           setPlayingUI(false);
@@ -417,46 +427,4 @@
         eqCtx.clearRect(0, 0, w, h);
 
         const gap = 3;
-        const barW = Math.max(4, (w - gap * (barCount - 1)) / barCount);
-
-        if (isPlaying && analyser && freqData) {
-          analyser.getByteFrequencyData(freqData);
-        }
-
-        for (let i = 0; i < barCount; i++) {
-          let level;
-          if (isPlaying && freqData && freqData[i % freqData.length] > 0) {
-            level = (freqData[i % freqData.length] / 255) * 0.92 + 0.08;
-          } else {
-            const wave1 = 0.5 + 0.5 * Math.sin(t * 4.8 + i * 0.36);
-            const wave2 = 0.5 + 0.5 * Math.cos(t * 3.1 - i * 0.24);
-            level = (wave1 * 0.6 + wave2 * 0.4) * (isPlaying ? 0.95 : 0.72) + 0.1;
-          }
-
-          const barH = Math.min(h - 4, Math.max(6, Math.round(level * (h - 6))));
-          const x = i * (barW + gap);
-          const y = h - barH;
-          peaks[i] = barH > peaks[i] ? barH : Math.max(barH, peaks[i] - 1.2);
-
-          const grad = eqCtx.createLinearGradient(0, h, 0, y);
-          grad.addColorStop(0, palette[i % palette.length]);
-          grad.addColorStop(0.65, palette[(i + 2) % palette.length]);
-          grad.addColorStop(1, '#fef08a');
-
-          eqCtx.fillStyle = grad;
-          eqCtx.beginPath();
-          eqCtx.roundRect(x, y, barW, barH, [3, 3, 0, 0]);
-          eqCtx.fill();
-
-          eqCtx.fillStyle = '#fffbeb';
-          eqCtx.fillRect(x, Math.max(0, h - peaks[i] - 3), barW, 2.5);
-        }
-
-        requestAnimationFrame(drawEqualizer);
-      }
-
-      requestAnimationFrame(drawEqualizer);
-    })();
-  </script>
-</body>
-</html>
+        const barW
