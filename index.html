@@ -98,7 +98,7 @@
     #eq-canvas {
       display: block;
       width: 100%;
-      height: 82px;
+      height: 76px;
     }
 
     @media (max-width: 780px) {
@@ -110,13 +110,13 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-2" style="font-family: 'Inter', sans-serif;">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-2 select-none" style="font-family: 'Inter', sans-serif;" oncontextmenu="return false;">
 
   <div class="frame-scaler flex justify-center items-center">
     <main id="player-frame" aria-label="Reproductor Radio Catrachos de Corazón 750 por 450">
       <video
         id="bg-sleigh-video"
-        src="./santa.mp4?v=2"
+        src="./santa.mp4?v=3"
         autoplay
         muted
         loop
@@ -134,8 +134,9 @@
                 <span class="live-dot w-2 h-2 rounded-full bg-white inline-block"></span>
                 EN VIVO
               </span>
-              <span id="date-display" class="text-[11px] text-amber-100/95 font-medium drop-shadow">
-                viernes, 18 de diciembre de 2026
+              <span id="date-display" class="text-[11px] text-amber-100/95 font-medium drop-shadow"></span>
+              <span id="stats-pill" class="text-[10px] text-amber-200/95 bg-slate-950/65 border border-amber-400/35 rounded-full px-2 py-0.5 font-semibold">
+                0 oyentes · -- kbps
               </span>
             </div>
             <h1 class="font-script-gold text-[46px] whitespace-nowrap pr-2">
@@ -145,10 +146,10 @@
 
           <div class="text-right shrink-0 bg-slate-950/55 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-sm shadow-lg">
             <div id="clock-display" class="clock-glow text-[34px] leading-none font-extrabold text-white tracking-tight">
-              08:48:00
+              00:00:00
             </div>
             <div id="ampm-display" class="text-[11px] font-bold text-amber-300 tracking-widest mt-0.5">
-              PM · EN DIRECTO
+              EN DIRECTO
             </div>
           </div>
         </header>
@@ -167,23 +168,36 @@
               ▶
             </button>
 
+            <img
+              id="art-cover"
+              src=""
+              alt="Portada"
+              class="hidden shrink-0 w-10 h-10 rounded-lg object-cover border border-amber-400/50 bg-slate-950/80"
+            />
+
             <div class="flex-1 min-w-0 bg-slate-950/70 border border-amber-400/35 rounded-lg px-2.5 py-1 backdrop-blur-sm">
               <div class="text-[9px] uppercase tracking-widest text-amber-300 font-bold leading-tight">
-                ♪ Artista / Canción
+                ♪ Sonando ahora
               </div>
-              <div class="text-[13px] font-bold text-white truncate">
-                <span id="artist-display">Radio Catrachos</span>
-                <span class="text-amber-300 mx-1">–</span>
-                <span id="song-display" class="font-semibold text-amber-100">En Vivo</span>
+              <div id="nowplaying-display" class="text-[13px] font-bold text-white truncate">
+                Radio Catrachos de Corazón
               </div>
             </div>
 
-            <div class="shrink-0 max-w-[195px] bg-slate-950/70 border border-cyan-400/40 rounded-lg px-2.5 py-1 backdrop-blur-sm">
-              <div class="text-[9px] uppercase tracking-widest text-cyan-300 font-bold leading-tight">
-                🎙 DJ en cabina
-              </div>
-              <div id="dj-display" class="text-[13px] font-bold text-white truncate">
-                Auto DJ / En Vivo
+            <div class="shrink-0 max-w-[205px] flex items-center gap-2 bg-slate-950/70 border border-cyan-400/40 rounded-lg px-2 py-1 backdrop-blur-sm">
+              <img
+                id="dj-avatar"
+                src=""
+                alt="DJ"
+                class="hidden w-7 h-7 rounded-full object-cover border border-cyan-300/60 shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-[9px] uppercase tracking-widest text-cyan-300 font-bold leading-tight">
+                  🎙 DJ en cabina
+                </div>
+                <div id="dj-display" class="text-[12px] font-bold text-white truncate">
+                  Auto DJ
+                </div>
               </div>
             </div>
           </div>
@@ -212,17 +226,29 @@
 
   <script>
     (function () {
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+          (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
+        ) {
+          e.preventDefault();
+        }
+      });
+
       const STREAM_URL = 'https://radio.technoplayerserver.com/8010/stream';
-      const STATS_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
+      const INFO_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
 
       const bgVideo = document.getElementById('bg-sleigh-video');
       const clockEl = document.getElementById('clock-display');
       const ampmEl = document.getElementById('ampm-display');
       const dateEl = document.getElementById('date-display');
+      const statsPill = document.getElementById('stats-pill');
 
-      const djDisplay = document.getElementById('dj-display');
-      const artistDisplay = document.getElementById('artist-display');
-      const songDisplay = document.getElementById('song-display');
+      const nowPlayingEl = document.getElementById('nowplaying-display');
+      const artCoverEl = document.getElementById('art-cover');
+      const djDisplayEl = document.getElementById('dj-display');
+      const djAvatarEl = document.getElementById('dj-avatar');
 
       const inlinePlayBtn = document.getElementById('inline-play-btn');
       const audioEl = document.getElementById('radio-audio');
@@ -246,13 +272,8 @@
         let hours = now.getHours();
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12 || 12;
-        const hh = String(hours).padStart(2, '0');
-        const mm = String(now.getMinutes()).padStart(2, '0');
-        const ss = String(now.getSeconds()).padStart(2, '0');
-
-        clockEl.textContent = `${hh}:${mm}:${ss}`;
+        clockEl.textContent = `${String(hours).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
         ampmEl.textContent = `${ampm} · EN DIRECTO`;
-
         dateEl.textContent = now.toLocaleDateString('es-HN', {
           weekday: 'long',
           day: 'numeric',
@@ -263,72 +284,90 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      async function fetchRadioStats() {
-        try {
-          const res = await fetch(STATS_URL, { cache: 'no-store' });
-          if (!res.ok) return;
-          const data = await res.json();
-          const title = (data.title || data.songtitle || '').trim();
-          const dj = (data.dj || data.djname || data.servertitle || '').trim();
-          if (title) {
-            const parts = title.split(' - ');
-            artistDisplay.textContent = parts[0] || 'Radio Catrachos';
-            songDisplay.textContent = parts.slice(1).join(' - ') || title;
-          }
-          if (dj) {
-            djDisplay.textContent = dj;
-          }
-        } catch (_) {}
+      function applyRadioInfo(data) {
+        if (!data || typeof data !== 'object') return;
+        const title = (data.title || '').trim();
+        const art = (data.art || '').trim();
+        const listeners = data.listeners ?? '';
+        const ulistener = data.ulistener ?? '';
+        const bitrate = data.bitrate ?? '';
+        const djusername = (data.djusername || '').trim();
+        const djprofile = (data.djprofile || '').trim();
+
+        if (title) nowPlayingEl.textContent = title;
+
+        if (art) {
+          artCoverEl.src = art;
+          artCoverEl.classList.remove('hidden');
+          artCoverEl.onerror = () => artCoverEl.classList.add('hidden');
+        } else {
+          artCoverEl.classList.add('hidden');
+        }
+
+        djDisplayEl.textContent = djusername || 'Auto DJ';
+        if (djprofile) {
+          djAvatarEl.src = djprofile;
+          djAvatarEl.classList.remove('hidden');
+          djAvatarEl.onerror = () => djAvatarEl.classList.add('hidden');
+        } else {
+          djAvatarEl.classList.add('hidden');
+        }
+
+        const parts = [];
+        if (listeners !== '') parts.push(`${listeners} oyentes`);
+        if (ulistener !== '') parts.push(`${ulistener} únicos`);
+        if (bitrate !== '') parts.push(`${bitrate} kbps`);
+        if (parts.length) statsPill.textContent = parts.join(' · ');
       }
-      fetchRadioStats();
-      setInterval(fetchRadioStats, 20000);
+
+      async function fetchRadioInfo() {
+        try {
+          const res = await fetch(INFO_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP');
+          const data = await res.json();
+          applyRadioInfo(data);
+        } catch (_) {
+          const cbName = '__radioJsonp_' + Date.now();
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            script.remove();
+            delete window[cbName];
+          }, 8000);
+          window[cbName] = (data) => {
+            clearTimeout(timer);
+            applyRadioInfo(data);
+            script.remove();
+            delete window[cbName];
+          };
+          script.src = `${INFO_URL}&callback=${cbName}`;
+          script.onerror = () => {
+            clearTimeout(timer);
+            script.remove();
+            delete window[cbName];
+          };
+          document.body.appendChild(script);
+        }
+      }
+      fetchRadioInfo();
+      setInterval(fetchRadioInfo, 15000);
 
       let audioCtx = null;
       let masterGain = null;
       let analyser = null;
       let freqData = null;
-      let melodyTimer = null;
       let isPlaying = false;
-      let noteIdx = 0;
-
-      const melody = [
-        659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
-        659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0,
-        698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
-        659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0
-      ];
 
       function initWebAudio() {
         if (audioCtx) return;
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.7;
-
+        masterGain.gain.value = 0.75;
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 128;
         freqData = new Uint8Array(analyser.frequencyBinCount);
-
         masterGain.connect(analyser);
         analyser.connect(audioCtx.destination);
-      }
-
-      function playMelodyStep() {
-        if (!isPlaying || !audioCtx) return;
-        const freq = melody[noteIdx % melody.length];
-        noteIdx++;
-        if (freq > 0) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
-          osc.connect(gain);
-          gain.connect(masterGain);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.29);
-        }
       }
 
       function setPlayingUI(playing) {
@@ -338,41 +377,32 @@
 
       async function togglePlayback() {
         if (isPlaying) {
-          clearInterval(melodyTimer);
           audioEl.pause();
           setPlayingUI(false);
           return;
         }
-
         try {
           initWebAudio();
-          if (audioCtx.state === 'suspended') {
-            await audioCtx.resume();
-          }
+          if (audioCtx.state === 'suspended') await audioCtx.resume();
           audioEl.src = STREAM_URL;
-          audioEl.volume = 0.7;
+          audioEl.volume = 0.75;
           await audioEl.play();
           setPlayingUI(true);
           showToast('Conectado a Radio Catrachos');
         } catch (_) {
-          clearInterval(melodyTimer);
-          melodyTimer = setInterval(playMelodyStep, 300);
-          setPlayingUI(true);
-          showToast('Stream no disponible; usando melodía');
+          setPlayingUI(false);
+          showToast('No se pudo iniciar el stream');
         }
       }
 
       inlinePlayBtn.addEventListener('click', togglePlayback);
 
-      const palette = [
-        '#ef4444', '#f97316', '#facc15', '#22c55e',
-        '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'
-      ];
+      const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
 
       function resizeEqCanvas() {
         const rect = eqCanvas.getBoundingClientRect();
         eqCanvas.width = Math.max(300, Math.floor(rect.width));
-        eqCanvas.height = Math.max(60, Math.floor(rect.height));
+        eqCanvas.height = Math.max(56, Math.floor(rect.height));
       }
       resizeEqCanvas();
       window.addEventListener('resize', resizeEqCanvas);
@@ -384,7 +414,6 @@
         const t = nowMs * 0.001;
         const w = eqCanvas.width;
         const h = eqCanvas.height;
-
         eqCtx.clearRect(0, 0, w, h);
 
         const gap = 3;
@@ -407,18 +436,11 @@
           const barH = Math.min(h - 4, Math.max(6, Math.round(level * (h - 6))));
           const x = i * (barW + gap);
           const y = h - barH;
+          peaks[i] = barH > peaks[i] ? barH : Math.max(barH, peaks[i] - 1.2);
 
-          if (barH > peaks[i]) {
-            peaks[i] = barH;
-          } else {
-            peaks[i] = Math.max(barH, peaks[i] - 1.2);
-          }
-
-          const baseColor = palette[i % palette.length];
-          const nextColor = palette[(i + 2) % palette.length];
           const grad = eqCtx.createLinearGradient(0, h, 0, y);
-          grad.addColorStop(0, baseColor);
-          grad.addColorStop(0.65, nextColor);
+          grad.addColorStop(0, palette[i % palette.length]);
+          grad.addColorStop(0.65, palette[(i + 2) % palette.length]);
           grad.addColorStop(1, '#fef08a');
 
           eqCtx.fillStyle = grad;
