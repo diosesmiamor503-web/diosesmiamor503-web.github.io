@@ -110,13 +110,13 @@
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-3 gap-4" style="font-family: 'Inter', sans-serif;">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-2" style="font-family: 'Inter', sans-serif;">
 
   <div class="frame-scaler flex justify-center items-center">
     <main id="player-frame" aria-label="Reproductor Radio Catrachos de Corazón 750 por 450">
       <video
         id="bg-sleigh-video"
-        src="./santa.mp4"
+        src="./santa.mp4?v=2"
         autoplay
         muted
         loop
@@ -145,10 +145,10 @@
 
           <div class="text-right shrink-0 bg-slate-950/55 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-sm shadow-lg">
             <div id="clock-display" class="clock-glow text-[34px] leading-none font-extrabold text-white tracking-tight">
-              06:43:00
+              08:48:00
             </div>
             <div id="ampm-display" class="text-[11px] font-bold text-amber-300 tracking-widest mt-0.5">
-              PM · HORA LOCAL
+              PM · EN DIRECTO
             </div>
           </div>
         </header>
@@ -172,9 +172,9 @@
                 ♪ Artista / Canción
               </div>
               <div class="text-[13px] font-bold text-white truncate">
-                <span id="artist-display">Artista Navideño</span>
+                <span id="artist-display">Radio Catrachos</span>
                 <span class="text-amber-300 mx-1">–</span>
-                <span id="song-display" class="font-semibold text-amber-100">Noche de Paz</span>
+                <span id="song-display" class="font-semibold text-amber-100">En Vivo</span>
               </div>
             </div>
 
@@ -183,7 +183,7 @@
                 🎙 DJ en cabina
               </div>
               <div id="dj-display" class="text-[13px] font-bold text-white truncate">
-                DJ Catracho
+                Auto DJ / En Vivo
               </div>
             </div>
           </div>
@@ -208,82 +208,23 @@
     </main>
   </div>
 
-  <section class="w-full max-w-[750px] bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-2xl space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <button
-          id="bar-play-btn"
-          type="button"
-          class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition cursor-pointer"
-        >
-          ▶ Reproducir
-        </button>
-
-        <label
-          for="media-file-input"
-          class="bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-400/50 font-semibold text-xs px-3 py-2 rounded-lg transition cursor-pointer"
-        >
-          📁 Cargar Video o GIF local
-        </label>
-        <input id="media-file-input" type="file" accept="video/*,image/gif,image/webp,image/png,image/jpeg" class="hidden" />
-      </div>
-
-      <div class="flex items-center gap-2">
-        <span class="text-xs text-slate-400">Volumen</span>
-        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.6" class="accent-amber-400 w-28 cursor-pointer" />
-      </div>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-      <div>
-        <label for="dj-input" class="block text-[11px] text-slate-400 mb-1">Nombre del DJ</label>
-        <input id="dj-input" type="text" value="DJ Catracho" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg px-3 py-1.5 text-sm text-white outline-none" />
-      </div>
-      <div>
-        <label for="artist-input" class="block text-[11px] text-slate-400 mb-1">Nombre del Artista</label>
-        <input id="artist-input" type="text" value="Artista Navideño" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-sm text-white outline-none" />
-      </div>
-      <div>
-        <label for="song-input" class="block text-[11px] text-slate-400 mb-1">Nombre de la Canción</label>
-        <input id="song-input" type="text" value="Noche de Paz" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-sm text-white outline-none" />
-      </div>
-    </div>
-
-    <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
-      <div class="flex-1">
-        <label for="stream-input" class="block text-[11px] text-slate-400 mb-1">URL del Stream en vivo (opcional — vacío usa melodía navideña integrada)</label>
-        <input id="stream-input" type="url" value="https://stream.zeno.fm/s573dgk1vd0uv" class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-3 py-1.5 text-sm text-white outline-none" />
-      </div>
-      <div id="audio-status" class="text-[11px] text-slate-400 pb-2 shrink-0">
-        Estado: En espera (ecualizador animado)
-      </div>
-    </div>
-  </section>
-
-  <audio id="radio-audio" crossorigin="anonymous"></audio>
+  <audio id="radio-audio" crossorigin="anonymous" preload="none"></audio>
 
   <script>
     (function () {
-      const playerFrame = document.getElementById('player-frame');
+      const STREAM_URL = 'https://radio.technoplayerserver.com/8010/stream';
+      const STATS_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
+
       const bgVideo = document.getElementById('bg-sleigh-video');
-      const mediaInput = document.getElementById('media-file-input');
       const clockEl = document.getElementById('clock-display');
       const ampmEl = document.getElementById('ampm-display');
       const dateEl = document.getElementById('date-display');
-
-      const djInput = document.getElementById('dj-input');
-      const artistInput = document.getElementById('artist-input');
-      const songInput = document.getElementById('song-input');
-      const streamInput = document.getElementById('stream-input');
 
       const djDisplay = document.getElementById('dj-display');
       const artistDisplay = document.getElementById('artist-display');
       const songDisplay = document.getElementById('song-display');
 
       const inlinePlayBtn = document.getElementById('inline-play-btn');
-      const barPlayBtn = document.getElementById('bar-play-btn');
-      const volumeSlider = document.getElementById('volume-slider');
-      const audioStatus = document.getElementById('audio-status');
       const audioEl = document.getElementById('radio-audio');
       const toastEl = document.getElementById('toast');
 
@@ -298,9 +239,6 @@
         toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
       }
 
-      bgVideo.addEventListener('error', () => {
-        showToast('Revisa que santa.mp4 esté en la raíz');
-      });
       bgVideo.play().catch(() => {});
 
       function updateClock() {
@@ -325,38 +263,25 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      djInput.addEventListener('input', () => {
-        djDisplay.textContent = djInput.value.trim() || 'DJ Invitado';
-      });
-      artistInput.addEventListener('input', () => {
-        artistDisplay.textContent = artistInput.value.trim() || 'Artista';
-      });
-      songInput.addEventListener('input', () => {
-        songDisplay.textContent = songInput.value.trim() || 'En vivo';
-      });
-
-      mediaInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const objectUrl = URL.createObjectURL(file);
-        const fallback = document.getElementById('bg-fallback-img');
-        if (fallback) fallback.remove();
-
-        if (file.type.startsWith('video/')) {
-          bgVideo.src = objectUrl;
-          bgVideo.load();
-          bgVideo.play().catch(() => {});
-          showToast('Video de Santa cargado');
-        } else {
-          const img = document.createElement('img');
-          img.id = 'bg-fallback-img';
-          img.src = objectUrl;
-          img.alt = 'Fondo cargado';
-          img.className = 'absolute inset-0 w-full h-full object-cover z-0 pointer-events-none';
-          playerFrame.insertBefore(img, bgVideo.nextSibling);
-          showToast('Imagen/GIF cargado');
-        }
-      });
+      async function fetchRadioStats() {
+        try {
+          const res = await fetch(STATS_URL, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          const title = (data.title || data.songtitle || '').trim();
+          const dj = (data.dj || data.djname || data.servertitle || '').trim();
+          if (title) {
+            const parts = title.split(' - ');
+            artistDisplay.textContent = parts[0] || 'Radio Catrachos';
+            songDisplay.textContent = parts.slice(1).join(' - ') || title;
+          }
+          if (dj) {
+            djDisplay.textContent = dj;
+          }
+        } catch (_) {}
+      }
+      fetchRadioStats();
+      setInterval(fetchRadioStats, 20000);
 
       let audioCtx = null;
       let masterGain = null;
@@ -378,7 +303,7 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = parseFloat(volumeSlider.value);
+        masterGain.gain.value = 0.7;
 
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 128;
@@ -409,7 +334,6 @@
       function setPlayingUI(playing) {
         isPlaying = playing;
         inlinePlayBtn.textContent = playing ? '❚❚' : '▶';
-        barPlayBtn.textContent = playing ? '❚❚ Pausar' : '▶ Reproducir';
       }
 
       async function togglePlayback() {
@@ -417,7 +341,6 @@
           clearInterval(melodyTimer);
           audioEl.pause();
           setPlayingUI(false);
-          audioStatus.textContent = 'Estado: Pausado';
           return;
         }
 
@@ -426,40 +349,20 @@
           if (audioCtx.state === 'suspended') {
             await audioCtx.resume();
           }
-          const url = streamInput.value.trim();
-          if (url) {
-            audioEl.src = url;
-            audioEl.volume = parseFloat(volumeSlider.value);
-            await audioEl.play();
-            setPlayingUI(true);
-            audioStatus.textContent = 'Estado: Reproduciendo stream en vivo';
-            showToast('Conectado al stream');
-          } else {
-            audioEl.pause();
-            clearInterval(melodyTimer);
-            melodyTimer = setInterval(playMelodyStep, 300);
-            setPlayingUI(true);
-            audioStatus.textContent = 'Estado: Melodía navideña activa';
-          }
+          audioEl.src = STREAM_URL;
+          audioEl.volume = 0.7;
+          await audioEl.play();
+          setPlayingUI(true);
+          showToast('Conectado a Radio Catrachos');
         } catch (_) {
           clearInterval(melodyTimer);
           melodyTimer = setInterval(playMelodyStep, 300);
           setPlayingUI(true);
-          audioStatus.textContent = 'Stream no accesible; usando melodía integrada';
-          showToast('Usando melodía integrada');
+          showToast('Stream no disponible; usando melodía');
         }
       }
 
       inlinePlayBtn.addEventListener('click', togglePlayback);
-      barPlayBtn.addEventListener('click', togglePlayback);
-
-      volumeSlider.addEventListener('input', () => {
-        const v = parseFloat(volumeSlider.value);
-        audioEl.volume = v;
-        if (masterGain && audioCtx) {
-          masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.03);
-        }
-      });
 
       const palette = [
         '#ef4444', '#f97316', '#facc15', '#22c55e',
