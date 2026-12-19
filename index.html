@@ -97,7 +97,7 @@
 
     #eq-canvas {
       display: block;
-      width: 100%;
+      width: 706px;
       height: 76px;
     }
 
@@ -122,7 +122,7 @@
         playsinline
         preload="auto"
       >
-        <source src="./santa.mp4?v=4" type="video/mp4" />
+        <source src="./santa.mp4?v=5" type="video/mp4" />
         <source src="santa.mp4" type="video/mp4" />
       </video>
 
@@ -212,7 +212,7 @@
           </div>
 
           <div class="w-full rounded-lg bg-slate-950/50 border border-white/10 px-1.5 pt-1 pb-0.5 backdrop-blur-[2px]">
-            <canvas id="eq-canvas"></canvas>
+            <canvas id="eq-canvas" width="706" height="76"></canvas>
           </div>
         </footer>
       </div>
@@ -224,7 +224,7 @@
     </main>
   </div>
 
-  <audio id="radio-audio" crossorigin="anonymous" preload="none"></audio>
+  <audio id="radio-audio" preload="none"></audio>
 
   <script>
     (function () {
@@ -258,75 +258,80 @@
       const toastEl = document.getElementById('toast');
 
       const eqCanvas = document.getElementById('eq-canvas');
-      const eqCtx = eqCanvas.getContext('2d');
+      const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
 
       let toastTimer = null;
       function showToast(msg) {
+        if (!toastEl) return;
         toastEl.textContent = msg;
         toastEl.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
       }
 
-      function ensureVideoPlays() {
-        if (!bgVideo) return;
-        const p = bgVideo.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      }
-      ensureVideoPlays();
-      document.addEventListener('click', ensureVideoPlays, { once: true });
+      try {
+        const vp = bgVideo && bgVideo.play();
+        if (vp && vp.catch) vp.catch(() => {});
+      } catch (_) {}
 
       function updateClock() {
-        const now = new Date();
-        let hours = now.getHours();
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12 || 12;
-        clockEl.textContent = `${String(hours).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-        ampmEl.textContent = `${ampm} · EN DIRECTO`;
-        dateEl.textContent = now.toLocaleDateString('es-HN', {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        });
+        try {
+          const now = new Date();
+          let hours = now.getHours();
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          hours = hours % 12 || 12;
+          clockEl.textContent =
+            String(hours).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+          ampmEl.textContent = ampm + ' · EN DIRECTO';
+          dateEl.textContent = now.toLocaleDateString('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        } catch (_) {}
       }
       updateClock();
       setInterval(updateClock, 1000);
 
       function applyRadioInfo(data) {
-        if (!data || typeof data !== 'object') return;
-        const title = (data.title || '').trim();
-        const art = (data.art || '').trim();
-        const listeners = data.listeners ?? '';
-        const ulistener = data.ulistener ?? '';
-        const bitrate = data.bitrate ?? '';
-        const djusername = (data.djusername || '').trim();
-        const djprofile = (data.djprofile || '').trim();
+        try {
+          if (!data || typeof data !== 'object') return;
+          const title = (data.title || '').trim();
+          const art = (data.art || '').trim();
+          const listeners = data.listeners ?? '';
+          const ulistener = data.ulistener ?? '';
+          const bitrate = data.bitrate ?? '';
+          const djusername = (data.djusername || '').trim();
+          const djprofile = (data.djprofile || '').trim();
 
-        if (title) nowPlayingEl.textContent = title;
+          if (title) nowPlayingEl.textContent = title;
 
-        if (art) {
-          artCoverEl.src = art;
-          artCoverEl.classList.remove('hidden');
-          artCoverEl.onerror = () => artCoverEl.classList.add('hidden');
-        } else {
-          artCoverEl.classList.add('hidden');
-        }
+          if (art) {
+            artCoverEl.src = art;
+            artCoverEl.classList.remove('hidden');
+            artCoverEl.onerror = () => artCoverEl.classList.add('hidden');
+          } else {
+            artCoverEl.classList.add('hidden');
+          }
 
-        djDisplayEl.textContent = djusername || 'Auto DJ';
-        if (djprofile) {
-          djAvatarEl.src = djprofile;
-          djAvatarEl.classList.remove('hidden');
-          djAvatarEl.onerror = () => djAvatarEl.classList.add('hidden');
-        } else {
-          djAvatarEl.classList.add('hidden');
-        }
+          djDisplayEl.textContent = djusername || 'Auto DJ';
+          if (djprofile) {
+            djAvatarEl.src = djprofile;
+            djAvatarEl.classList.remove('hidden');
+            djAvatarEl.onerror = () => djAvatarEl.classList.add('hidden');
+          } else {
+            djAvatarEl.classList.add('hidden');
+          }
 
-        const parts = [];
-        if (listeners !== '') parts.push(`${listeners} oyentes`);
-        if (ulistener !== '') parts.push(`${ulistener} únicos`);
-        if (bitrate !== '') parts.push(`${bitrate} kbps`);
-        if (parts.length) statsPill.textContent = parts.join(' · ');
+          const parts = [];
+          if (listeners !== '') parts.push(listeners + ' oyentes');
+          if (ulistener !== '') parts.push(ulistener + ' únicos');
+          if (bitrate !== '') parts.push(bitrate + ' kbps');
+          if (parts.length) statsPill.textContent = parts.join(' · ');
+        } catch (_) {}
       }
 
       async function fetchRadioInfo() {
@@ -348,7 +353,7 @@
             script.remove();
             delete window[cbName];
           };
-          script.src = `${INFO_URL}&callback=${cbName}`;
+          script.src = INFO_URL + '&callback=' + cbName;
           script.onerror = () => {
             clearTimeout(timer);
             script.remove();
@@ -360,71 +365,85 @@
       fetchRadioInfo();
       setInterval(fetchRadioInfo, 15000);
 
-      let audioCtx = null;
-      let masterGain = null;
-      let analyser = null;
-      let freqData = null;
       let isPlaying = false;
-
-      function initWebAudio() {
-        if (audioCtx) return;
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.75;
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 128;
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-        masterGain.connect(analyser);
-        analyser.connect(audioCtx.destination);
-      }
-
       function setPlayingUI(playing) {
         isPlaying = playing;
         inlinePlayBtn.textContent = playing ? '❚❚' : '▶';
       }
 
       async function togglePlayback() {
-        ensureVideoPlays();
+        try {
+          const vp = bgVideo && bgVideo.play();
+          if (vp && vp.catch) vp.catch(() => {});
+        } catch (_) {}
+
         if (isPlaying) {
           audioEl.pause();
           setPlayingUI(false);
           return;
         }
+
         try {
-          initWebAudio();
-          if (audioCtx.state === 'suspended') await audioCtx.resume();
+          audioEl.pause();
           audioEl.src = STREAM_URL;
-          audioEl.volume = 0.75;
+          audioEl.volume = 0.85;
+          audioEl.load();
           await audioEl.play();
           setPlayingUI(true);
           showToast('Conectado a Radio Catrachos');
         } catch (_) {
           setPlayingUI(false);
-          showToast('No se pudo iniciar el stream');
+          showToast('El navegador bloqueó o no pudo abrir el stream');
         }
       }
 
       inlinePlayBtn.addEventListener('click', togglePlayback);
+      audioEl.addEventListener('playing', () => setPlayingUI(true));
+      audioEl.addEventListener('pause', () => setPlayingUI(false));
 
       const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
-
-      function resizeEqCanvas() {
-        const rect = eqCanvas.getBoundingClientRect();
-        eqCanvas.width = Math.max(300, Math.floor(rect.width));
-        eqCanvas.height = Math.max(56, Math.floor(rect.height));
-      }
-      resizeEqCanvas();
-      window.addEventListener('resize', resizeEqCanvas);
-
       const barCount = 46;
       const peaks = new Array(barCount).fill(0);
 
       function drawEqualizer(nowMs) {
-        const t = nowMs * 0.001;
-        const w = eqCanvas.width;
-        const h = eqCanvas.height;
-        eqCtx.clearRect(0, 0, w, h);
+        try {
+          if (eqCtx && eqCanvas) {
+            const t = (nowMs || 0) * 0.001;
+            const w = eqCanvas.width;
+            const h = eqCanvas.height;
+            eqCtx.clearRect(0, 0, w, h);
 
-        const gap = 3;
-        const barW
+            const gap = 3;
+            const barW = Math.max(4, (w - gap * (barCount - 1)) / barCount);
+
+            for (let i = 0; i < barCount; i++) {
+              const wave1 = 0.5 + 0.5 * Math.sin(t * 5.2 + i * 0.36);
+              const wave2 = 0.5 + 0.5 * Math.cos(t * 3.3 - i * 0.24);
+              const amp = isPlaying ? 1.0 : 0.45;
+              const level = (wave1 * 0.62 + wave2 * 0.38) * amp + 0.1;
+
+              const barH = Math.min(h - 4, Math.max(6, Math.round(level * (h - 6))));
+              const x = i * (barW + gap);
+              const y = h - barH;
+              peaks[i] = barH > peaks[i] ? barH : Math.max(barH, peaks[i] - 1.2);
+
+              const grad = eqCtx.createLinearGradient(0, h, 0, y);
+              grad.addColorStop(0, palette[i % palette.length]);
+              grad.addColorStop(0.65, palette[(i + 2) % palette.length]);
+              grad.addColorStop(1, '#fef08a');
+
+              eqCtx.fillStyle = grad;
+              eqCtx.fillRect(x, y, barW, barH);
+
+              eqCtx.fillStyle = '#fffbeb';
+              eqCtx.fillRect(x, Math.max(0, h - peaks[i] - 3), barW, 2.5);
+            }
+          }
+        } catch (_) {}
+        requestAnimationFrame(drawEqualizer);
+      }
+      requestAnimationFrame(drawEqualizer);
+    })();
+  </script>
+</body>
+</html>
