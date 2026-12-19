@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -94,11 +93,11 @@
       pointer-events: none;
       background: linear-gradient(
         180deg,
-        rgba(2, 6, 23, 0.36) 0%,
-        rgba(2, 6, 23, 0.03) 26%,
-        rgba(2, 6, 23, 0.02) 66%,
-        rgba(2, 6, 23, 0.28) 86%,
-        rgba(2, 6, 23, 0.48) 100%
+        rgba(2, 6, 23, 0.38) 0%,
+        rgba(2, 6, 23, 0.04) 26%,
+        rgba(2, 6, 23, 0.03) 64%,
+        rgba(2, 6, 23, 0.36) 84%,
+        rgba(2, 6, 23, 0.62) 100%
       );
     }
 
@@ -151,7 +150,7 @@
     input[type="range"].vol-slider {
       -webkit-appearance: none;
       appearance: none;
-      width: 68px;
+      width: 66px;
       height: 5px;
       border-radius: 999px;
       background: rgba(251, 191, 36, 0.45);
@@ -172,7 +171,7 @@
     #eq-canvas {
       display: block;
       width: 706px;
-      height: 70px;
+      height: 54px;
     }
 
     @media (max-width: 780px) {
@@ -197,7 +196,7 @@
           playsinline
           preload="auto"
         >
-          <source src="./santa.mp4?v=8" type="video/mp4" />
+          <source src="./santa.mp4?v=9" type="video/mp4" />
           <source src="santa.mp4" type="video/mp4" />
         </video>
 
@@ -212,7 +211,7 @@
                   EN VIVO
                 </span>
                 <span id="date-display" class="text-[11px] text-amber-100/95 font-medium drop-shadow"></span>
-                <span id="stats-pill" class="text-[10px] text-amber-200/95 bg-slate-950/55 border border-amber-400/35 rounded-full px-2 py-0.5 font-semibold">
+                <span id="stats-pill" class="text-[10px] text-amber-200/95 bg-slate-950/65 border border-amber-400/35 rounded-full px-2 py-0.5 font-semibold">
                   0 oyentes · -- kbps
                 </span>
               </div>
@@ -221,7 +220,7 @@
               </h1>
             </div>
 
-            <div class="text-right shrink-0 bg-slate-950/40 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-[1px] shadow-lg">
+            <div class="text-right shrink-0 bg-slate-950/50 border border-amber-400/40 rounded-xl px-3 py-1.5 backdrop-blur-[1px] shadow-lg">
               <div id="clock-display" class="clock-glow text-[34px] leading-none font-extrabold text-white tracking-tight">
                 00:00:00
               </div>
@@ -245,4 +244,346 @@
                 ▶
               </button>
 
-              <div class="shrink-0 flex items-center gap-1.5 bg-
+              <div class="shrink-0 flex items-center gap-1.5 bg-slate-950/75 border border-amber-400/45 rounded-lg px-2 py-1.5">
+                <button
+                  id="mute-btn"
+                  type="button"
+                  class="text-xs font-bold text-amber-300 hover:text-white cursor-pointer"
+                  title="Silenciar o activar sonido"
+                  aria-label="Silenciar o activar sonido"
+                >
+                  🔊
+                </button>
+                <input
+                  id="volume-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="85"
+                  class="vol-slider"
+                  aria-label="Volumen"
+                />
+              </div>
+
+              <img
+                id="art-cover"
+                src=""
+                alt="Portada"
+                class="hidden shrink-0 w-10 h-10 rounded-lg object-cover border border-amber-400/50 bg-slate-950/70"
+              />
+
+              <div class="flex-1 min-w-0 bg-slate-950/70 border border-amber-400/40 rounded-lg px-2.5 py-1">
+                <div class="text-[9px] uppercase tracking-widest text-amber-300 font-bold leading-tight">
+                  ♪ Sonando ahora
+                </div>
+                <div id="nowplaying-display" class="text-[13px] font-bold text-white truncate">
+                  Radio Catrachos de Corazón
+                </div>
+              </div>
+
+              <div class="shrink-0 max-w-[175px] flex items-center gap-2 bg-slate-950/70 border border-cyan-400/45 rounded-lg px-2 py-1">
+                <img
+                  id="dj-avatar"
+                  src=""
+                  alt="DJ"
+                  class="hidden w-7 h-7 rounded-full object-cover border border-cyan-300/60 shrink-0"
+                />
+                <div class="min-w-0">
+                  <div class="text-[9px] uppercase tracking-widest text-cyan-300 font-bold leading-tight">
+                    🎙 DJ en cabina
+                  </div>
+                  <div id="dj-display" class="text-[12px] font-bold text-white truncate">
+                    Auto DJ
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="marquee-wrap overflow-hidden rounded-md bg-red-950/60 border border-amber-400/45 py-1">
+              <div class="marquee-track text-[12px] font-semibold text-amber-200 tracking-wide">
+                <span class="px-6">★ Bienvenidos, Feliz Navidad y Próspero Año Nuevo les desea Radio Catrachos de Corazón ★</span>
+                <span class="px-6">★ Bienvenidos, Feliz Navidad y Próspero Año Nuevo les desea Radio Catrachos de Corazón ★</span>
+              </div>
+            </div>
+
+            <div class="w-full rounded-lg bg-slate-950/35 border border-amber-400/25 px-1.5 pt-1 pb-0.5">
+              <canvas id="eq-canvas" width="706" height="54"></canvas>
+            </div>
+          </footer>
+        </div>
+
+        <div
+          id="toast"
+          class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-slate-950/90 border border-amber-400 text-amber-200 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-xl"
+        ></div>
+      </main>
+    </div>
+  </div>
+
+  <audio id="radio-audio" preload="none"></audio>
+
+  <script>
+    (function () {
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.key === 'F12' ||
+          (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) ||
+          (e.ctrlKey && ['U', 'S'].includes(e.key.toUpperCase()))
+        ) {
+          e.preventDefault();
+        }
+      });
+
+      const _s = ['aHR0cHM6Ly9yYWRpby50ZWNobm9wbGF5ZXJzZXJ2ZXIuY29tLzgwMTAvc3RyZWFt'];
+      const STREAM_URL = atob(_s[0]);
+      const INFO_URL = 'https://radio.technoplayerserver.com/cp/get_info.php?p=8010';
+
+      const bgVideo = document.getElementById('bg-sleigh-video');
+      const clockEl = document.getElementById('clock-display');
+      const ampmEl = document.getElementById('ampm-display');
+      const dateEl = document.getElementById('date-display');
+      const statsPill = document.getElementById('stats-pill');
+
+      const nowPlayingEl = document.getElementById('nowplaying-display');
+      const artCoverEl = document.getElementById('art-cover');
+      const djDisplayEl = document.getElementById('dj-display');
+      const djAvatarEl = document.getElementById('dj-avatar');
+
+      const inlinePlayBtn = document.getElementById('inline-play-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const volumeSlider = document.getElementById('volume-slider');
+      const audioEl = document.getElementById('radio-audio');
+      const toastEl = document.getElementById('toast');
+
+      const eqCanvas = document.getElementById('eq-canvas');
+      const eqCtx = eqCanvas ? eqCanvas.getContext('2d') : null;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+
+      function playVideoSafe() {
+        try {
+          const vp = bgVideo && bgVideo.play();
+          if (vp && vp.catch) vp.catch(() => {});
+        } catch (_) {}
+      }
+      playVideoSafe();
+      document.addEventListener('pointerdown', playVideoSafe, { once: true });
+
+      function updateClock() {
+        try {
+          const now = new Date();
+          let hours = now.getHours();
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          hours = hours % 12 || 12;
+          clockEl.textContent =
+            String(hours).padStart(2, '0') + ':' +
+            String(now.getMinutes()).padStart(2, '0') + ':' +
+            String(now.getSeconds()).padStart(2, '0');
+          ampmEl.textContent = ampm + ' · EN DIRECTO';
+          dateEl.textContent = now.toLocaleDateString('es-ES', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+          });
+        } catch (_) {}
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function applyRadioInfo(data) {
+        try {
+          if (!data || typeof data !== 'object') return;
+          const title = (data.title || '').trim();
+          const art = (data.art || '').trim();
+          const listeners = data.listeners ?? '';
+          const ulistener = data.ulistener ?? '';
+          const bitrate = data.bitrate ?? '';
+          const djusername = (data.djusername || '').trim();
+          const djprofile = (data.djprofile || '').trim();
+
+          if (title) nowPlayingEl.textContent = title;
+
+          if (art) {
+            artCoverEl.src = art;
+            artCoverEl.classList.remove('hidden');
+            artCoverEl.onerror = () => artCoverEl.classList.add('hidden');
+          } else {
+            artCoverEl.classList.add('hidden');
+          }
+
+          djDisplayEl.textContent = djusername || 'Auto DJ';
+          if (djprofile) {
+            djAvatarEl.src = djprofile;
+            djAvatarEl.classList.remove('hidden');
+            djAvatarEl.onerror = () => djAvatarEl.classList.add('hidden');
+          } else {
+            djAvatarEl.classList.add('hidden');
+          }
+
+          const parts = [];
+          if (listeners !== '') parts.push(listeners + ' oyentes');
+          if (ulistener !== '') parts.push(ulistener + ' únicos');
+          if (bitrate !== '') parts.push(bitrate + ' kbps');
+          if (parts.length) statsPill.textContent = parts.join(' · ');
+        } catch (_) {}
+      }
+
+      function loadJsonpFallback() {
+        try {
+          const cbName = '__radioJsonp_' + Date.now();
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            script.remove();
+            delete window[cbName];
+          }, 8000);
+          window[cbName] = (data) => {
+            clearTimeout(timer);
+            applyRadioInfo(data);
+            script.remove();
+            delete window[cbName];
+          };
+          script.src = INFO_URL + '&callback=' + cbName;
+          script.onerror = () => {
+            clearTimeout(timer);
+            script.remove();
+            delete window[cbName];
+          };
+          document.body.appendChild(script);
+        } catch (_) {}
+      }
+
+      async function fetchRadioInfo() {
+        try {
+          const res = await fetch(INFO_URL, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP');
+          const data = await res.json();
+          applyRadioInfo(data);
+        } catch (_) {
+          loadJsonpFallback();
+        }
+      }
+      fetchRadioInfo();
+      setInterval(fetchRadioInfo, 15000);
+
+      let isPlaying = false;
+      let lastVolume = 0.85;
+
+      function syncVolumeIcon() {
+        if (audioEl.muted || audioEl.volume === 0) {
+          muteBtn.textContent = '🔇';
+        } else if (audioEl.volume < 0.5) {
+          muteBtn.textContent = '🔉';
+        } else {
+          muteBtn.textContent = '🔊';
+        }
+      }
+
+      function setPlayingUI(playing) {
+        isPlaying = playing;
+        inlinePlayBtn.textContent = playing ? '❚❚' : '▶';
+      }
+
+      volumeSlider.addEventListener('input', () => {
+        const v = Number(volumeSlider.value) / 100;
+        audioEl.volume = v;
+        audioEl.muted = v === 0;
+        if (v > 0) lastVolume = v;
+        syncVolumeIcon();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (audioEl.muted || audioEl.volume === 0) {
+          audioEl.muted = false;
+          audioEl.volume = lastVolume || 0.85;
+          volumeSlider.value = String(Math.round(audioEl.volume * 100));
+        } else {
+          lastVolume = audioEl.volume || 0.85;
+          audioEl.muted = true;
+          volumeSlider.value = '0';
+        }
+        syncVolumeIcon();
+      });
+
+      async function togglePlayback() {
+        playVideoSafe();
+        if (isPlaying) {
+          audioEl.pause();
+          setPlayingUI(false);
+          return;
+        }
+        try {
+          audioEl.pause();
+          audioEl.src = STREAM_URL + '?t=' + Date.now();
+          audioEl.volume = Number(volumeSlider.value) / 100;
+          audioEl.muted = audioEl.volume === 0;
+          audioEl.load();
+          await audioEl.play();
+          setPlayingUI(true);
+          syncVolumeIcon();
+          fetchRadioInfo();
+          showToast('Conectado a Radio Catrachos');
+        } catch (_) {
+          setPlayingUI(false);
+          showToast('No se pudo reproducir el stream');
+        }
+      }
+
+      inlinePlayBtn.addEventListener('click', togglePlayback);
+      audioEl.addEventListener('playing', () => setPlayingUI(true));
+      audioEl.addEventListener('pause', () => setPlayingUI(false));
+      syncVolumeIcon();
+
+      const palette = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899'];
+      const barCount = 46;
+      const peaks = new Array(barCount).fill(0);
+
+      function drawEqualizer(nowMs) {
+        try {
+          if (eqCtx && eqCanvas) {
+            const t = (nowMs || 0) * 0.001;
+            const w = eqCanvas.width;
+            const h = eqCanvas.height;
+            eqCtx.clearRect(0, 0, w, h);
+
+            const gap = 3;
+            const barW = Math.max(4, (w - gap * (barCount - 1)) / barCount);
+
+            for (let i = 0; i < barCount; i++) {
+              const wave1 = 0.5 + 0.5 * Math.sin(t * 5.2 + i * 0.36);
+              const wave2 = 0.5 + 0.5 * Math.cos(t * 3.3 - i * 0.24);
+              const amp = isPlaying ? 1.0 : 0.45;
+              const level = (wave1 * 0.62 + wave2 * 0.38) * amp + 0.1;
+
+              const barH = Math.min(h - 4, Math.max(6, Math.round(level * (h - 6))));
+              const x = i * (barW + gap);
+              const y = h - barH;
+              peaks[i] = barH > peaks[i] ? barH : Math.max(barH, peaks[i] - 1.2);
+
+              const grad = eqCtx.createLinearGradient(0, h, 0, y);
+              grad.addColorStop(0, palette[i % palette.length]);
+              grad.addColorStop(0.65, palette[(i + 2) % palette.length]);
+              grad.addColorStop(1, '#fef08a');
+
+              eqCtx.fillStyle = grad;
+              eqCtx.fillRect(x, y, barW, barH);
+
+              eqCtx.fillStyle = '#fffbeb';
+              eqCtx.fillRect(x, Math.max(0, h - peaks[i] - 3), barW, 2.5);
+            }
+          }
+        } catch (_) {}
+        requestAnimationFrame(drawEqualizer);
+      }
+      requestAnimationFrame(drawEqualizer);
+    })();
+  </script>
+</body>
+</html>
